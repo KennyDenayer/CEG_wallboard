@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wallboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      overflow: hidden;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    iframe {
+      width: 100vw;
+      height: 100vh;
+      border: none;
+      position: absolute;
+      top: 0; left: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    iframe.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* Progress bar */
+    #progress-track {
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      z-index: 999;
+    }
+
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0078d4, #00bcf2);
+      transition: width linear;
+    }
+
+    /* Label badge */
+    #label {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(6px);
+      color: rgba(255,255,255,0.6);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+      z-index: 999;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Exit hint — visible on mouse move, fades out */
+    #exit-hint {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(6px);
+      color: rgba(255,255,255,0.55);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      padding: 5px 14px;
+      border-radius: 20px;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <iframe id="frame0"
+    src="https://app.powerbi.com/reportEmbed?reportId=17f2cd42-95bb-4587-9eec-45201163fa39&autoAuth=true&ctid=c4f3e928-6a10-421a-86a5-bf98416aae9e"
+    allowfullscreen>
+  </iframe>
+
+  <iframe id="frame1"
+    src="https://apps.mypurecloud.ie/directory/#/analytics/dashboards/83192ec5-2285-40dc-8cd1-802aa24501a0?tabId=f461e5e9-5c10-4227-9cf1-8fb1e5ea809b"
+    allowfullscreen>
+  </iframe>
+
+  <iframe id="frame2"
+    src="https://app.powerbi.com/reportEmbed?reportId=b276f08c-1e42-4e6b-a305-67691527ea9d&autoAuth=true&ctid=c4f3e928-6a10-421a-86a5-bf98416aae9e"
+    allowfullscreen>
+  </iframe>
+
+  <div id="progress-track"><div id="progress-bar"></div></div>
+  <div id="label"></div>
+  <div id="exit-hint">Press Alt + F4 to exit &nbsp;·&nbsp; or Ctrl + W</div>
+
+<script>
+  const INTERVAL = 10; // seconds per screen
+  const labels   = ["Power BI", "Genesys", "Power BI 2"];
+  const frames   = document.querySelectorAll("iframe");
+  const bar      = document.getElementById("progress-bar");
+  const labelEl  = document.getElementById("label");
+  const hintEl   = document.getElementById("exit-hint");
+  let current    = 0;
+  let hintTimer  = null;
+
+  function show(index) {
+    frames.forEach((f, i) => f.classList.toggle("active", i === index));
+    labelEl.textContent = labels[index];
+    startProgress();
+  }
+
+  function startProgress() {
+    bar.style.transition = "none";
+    bar.style.width = "0%";
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      bar.style.transition = `width ${INTERVAL}s linear`;
+      bar.style.width = "100%";
+    }));
+  }
+
+  // Rotate every INTERVAL seconds
+  setInterval(() => {
+    current = (current + 1) % frames.length;
+    show(current);
+  }, INTERVAL * 1000);
+
+  // Show exit hint briefly on mouse move
+  document.addEventListener("mousemove", () => {
+    hintEl.style.opacity = "1";
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => { hintEl.style.opacity = "0"; }, 2500);
+  });
+
+  // Also allow Escape key to reload (useful if not in true kiosk mode)
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") location.reload();
+  });
+
+  show(0);
+</script>
+</body>
+</html>
